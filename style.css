@@ -39,8 +39,13 @@
 
 * { box-sizing: border-box; }
 
+/* iPhone: jangan besarkan tulisan bila pusing landscape, dan takde kotak kelabu bila tekan */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, .paper { -webkit-tap-highlight-color: transparent; }
+
 body {
   margin: 0;
+  overflow-x: clip; /* bilik gelap lebar penuh skrin */
   background: var(--wall);
   color: var(--ink);
   font-family: var(--body);
@@ -212,13 +217,6 @@ h2 { font-size: clamp(2rem, 6vw, 3rem); }
 .frame img { display: block; width: 100%; height: auto; }
 .feature .frame { border-width: 12px; padding: 14px; }
 
-.soon .frame {
-  aspect-ratio: 4 / 3; max-width: 100%;
-  display: grid; place-items: center;
-  border: 3px dashed var(--muted); background: transparent; box-shadow: none;
-  font: 2.5rem/1 var(--display); color: var(--muted);
-}
-
 /* label muzium */
 figcaption { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; }
 figcaption .no { font-size: .72rem; letter-spacing: .16em; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -245,4 +243,531 @@ figcaption p:last-child { color: var(--muted); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ================= PINTU MASUK: TIKET + LAGU =================
+   Browser tak bagi lagu main sendiri. Tiket ni pastikan dia tekan dulu. */
+.gate { display: none; }
+.js .gate {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-content: center; justify-items: center; gap: 1.1rem;
+  padding: 24px max(18px, env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(40rem 28rem at 50% 32%, color-mix(in srgb, #FFFFFF 35%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  color: var(--sky-ink);
+  text-align: center;
+}
+@media (prefers-color-scheme: dark) {
+  .js .gate { background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
+}
+.js.entered .gate { display: none; }
+.js:not(.entered) body { overflow: hidden; }
+
+.ticket {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  width: min(25rem, 100%);
+  padding: 0; border: 0; border-radius: 14px;
+  background: transparent; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+  filter: drop-shadow(0 22px 30px rgba(40, 20, 50, .28));
+  animation: ticket-in 1s cubic-bezier(.2, .8, .2, 1) both, ticket-bob 4s ease-in-out 1s infinite;
+}
+.ticket-main {
+  display: flex; flex-direction: column; gap: .35rem;
+  padding: 1.3rem 1.3rem 1.2rem 1.4rem;
+  background: var(--card);
+  border-radius: 14px 0 0 14px;
+  /* takuk separuh bulat di garis koyak */
+  -webkit-mask: radial-gradient(circle 10px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 10px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 10px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 10px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket-kicker { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.ticket-title { font: italic 400 2.5rem/1 var(--display); }
+.ticket-rows {
+  display: flex; flex-direction: column; gap: .3rem;
+  margin-top: .55rem; padding-top: .75rem;
+  border-top: 1px dashed var(--line);
+  font-size: .92rem; line-height: 1.35;
+}
+.ticket-rows > span { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); align-items: baseline; gap: .5rem; }
+.ticket-rows b { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ticket-stub {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+  padding: 1rem 1.15rem;
+  background: var(--accent); color: #FFFFFF;
+  border-left: 2px dashed color-mix(in srgb, #FFFFFF 60%, transparent);
+  border-radius: 0 14px 14px 0;
+  font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700;
+  transform-origin: 0 100%;
+  -webkit-mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 10px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 10px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket-stub strong { font: 400 2.1rem/1 var(--display); letter-spacing: 0; }
+.gate-tap { font: 600 1.7rem/1 var(--hand); color: var(--accent); animation: blink 2.4s ease-in-out infinite; }
+.gate-note { max-width: 22rem; font-size: .92rem; opacity: .8; }
+
+/* telefon landscape (skrin rendah): kecilkan sikit supaya tiket muat */
+@media (max-height: 480px) {
+  .js .gate { gap: .5rem; padding-block: 10px; }
+  .ticket-main { padding: .9rem 1.1rem .9rem 1.2rem; }
+  .ticket-title { font-size: 2rem; }
+  .gate-note { display: none; }
+}
+
+@keyframes ticket-in { from { opacity: 0; transform: translateY(18px) rotate(-3deg); } }
+@keyframes ticket-bob { 50% { transform: translateY(-5px) rotate(-.6deg); } }
+
+/* tekan: hujung tiket koyak & jatuh, pintu terbuka */
+.gate.is-leaving { animation: gate-out .8s ease .6s forwards; pointer-events: none; }
+.gate.is-leaving .ticket { animation: none; }
+.gate.is-leaving .ticket-stub { animation: tear .85s cubic-bezier(.45, 0, .8, .35) forwards; }
+.gate.is-leaving .gate-tap, .gate.is-leaving .gate-note { opacity: 0; transition: opacity .3s; }
+@keyframes tear {
+  25% { transform: rotate(9deg); }
+  100% { transform: translate(24px, 70vh) rotate(40deg); opacity: 0; }
+}
+@keyframes gate-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+
+/* pemain lagu kecil di penjuru */
+.player {
+  position: fixed; z-index: 50;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: .6rem;
+  padding: .35rem .95rem .35rem .35rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--ink); font: inherit; cursor: pointer;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .45);
+  animation: rise .6s ease both;
+}
+.player[hidden] { display: none; }
+.disc {
+  position: relative; flex: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--card) 0 2px, var(--accent) 2.5px 8px, #0000 8.5px),
+    repeating-radial-gradient(circle, #1B1418 0 1.5px, #2E242B 1.5px 3px);
+  animation: spin 5s linear infinite;
+}
+.disc::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .2), #0000 45%);
+}
+.player[aria-pressed="false"] .disc { animation-play-state: paused; opacity: .55; }
+.player[aria-pressed="false"] .disc::before {
+  /* butang main bila lagu berhenti */
+  content: ""; position: absolute; z-index: 1; left: 13px; top: 10px;
+  border-left: 11px solid #FFFFFF; border-block: 7px solid #0000;
+}
+.player-text { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.player-title { font-weight: 700; font-size: .85rem; }
+.player-artist { font-size: .72rem; color: var(--muted); }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+
+/* ================= DEWAN 4: BILIK GELAP =================
+   Bilik cuci filem. Lampu merah, gambar tergantung pada tali, belum dicuci.
+   Tekan kertas -> gambar timbul. Semua siap -> suis lampu terbuka. */
+@property --dr-bg     { syntax: "<color>"; inherits: true; initial-value: #0E0607; }
+@property --dr-glow   { syntax: "<color>"; inherits: true; initial-value: rgba(255, 38, 24, .3); }
+@property --dr-ink    { syntax: "<color>"; inherits: true; initial-value: #F4CFC8; }
+@property --dr-muted  { syntax: "<color>"; inherits: true; initial-value: #C28B83; }
+@property --dr-string { syntax: "<color>"; inherits: true; initial-value: rgba(244, 168, 158, .5); }
+@property --dr-paper  { syntax: "<color>"; inherits: true; initial-value: #EFE4DC; }
+
+.darkroom {
+  --dr-bg: #0E0607;
+  --dr-glow: rgba(255, 38, 24, .3);
+  --dr-ink: #F4CFC8;
+  --dr-muted: #C28B83;
+  --dr-hot: #FF6A55;
+  --dr-title: #FF8E7C;
+  --dr-string: rgba(244, 168, 158, .5);
+  --dr-paper: #EFE4DC;
+  --dr-peg: #8E4B3B;
+  --dr-peg-dark: #5C2B22;
+  --dr-spring: #8F6D6A;
+  --dr-tape: #E9C2AE;
+  --dr-tape-ink: #4A1D16;
+  --dr-pleat: rgba(0, 0, 0, .5);
+  --sag: 28px;
+  --pad: 0px;
+
+  position: relative;
+  isolation: isolate;
+  border-top: 0;
+  padding-block: 5.5rem 4rem;
+  gap: 3.5rem;
+  color: var(--dr-ink);
+  transition: --dr-bg 1.2s ease, --dr-glow 1.2s ease, --dr-ink 1.2s ease, --dr-muted 1.2s ease,
+              --dr-string 1.2s ease, --dr-paper 1.2s ease;
+}
+/* dinding bilik: lebar penuh skrin, dengan langsir di atas & bawah dan bijian filem */
+.darkroom::before {
+  content: ""; position: absolute; z-index: -1;
+  top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, var(--dr-pleat) 0 5px, rgba(255, 255, 255, .05) 5px 8px, #0000 8px 16px) top / 100% 18px no-repeat,
+    repeating-linear-gradient(90deg, var(--dr-pleat) 0 5px, rgba(255, 255, 255, .05) 5px 8px, #0000 8px 16px) bottom / 100% 18px no-repeat,
+    radial-gradient(70rem 40rem at 50% 0, var(--dr-glow), #0000 70%),
+    var(--dr-bg);
+}
+/* kilat lampu kalimantang masa suis dipetik */
+.darkroom::after {
+  content: ""; position: absolute; z-index: 20; pointer-events: none;
+  top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw;
+  background: #FFF6E6; opacity: 0;
+}
+.darkroom.is-flicker::after { animation: flick .95s linear; }
+@keyframes flick {
+  0% { opacity: 0; } 8% { opacity: .7; } 14% { opacity: 0; } 26% { opacity: .5; }
+  32% { opacity: .06; } 48% { opacity: .85; } 100% { opacity: 0; }
+}
+
+.darkroom.is-lit {
+  --dr-bg: #F5EDE3;
+  --dr-glow: rgba(255, 210, 140, .55);
+  --dr-ink: var(--ink);
+  --dr-muted: var(--muted);
+  --dr-hot: var(--accent);
+  --dr-title: var(--ink);
+  --dr-string: color-mix(in srgb, var(--ink) 40%, transparent);
+  --dr-paper: #FFFFFF;
+  --dr-peg: #C99B6B;
+  --dr-peg-dark: #9A6F46;
+  --dr-spring: #B9B9BE;
+  --dr-tape: #EFE0C2;
+  --dr-tape-ink: #4A3A20;
+  --dr-pleat: rgba(60, 40, 30, .1);
+}
+@media (prefers-color-scheme: dark) {
+  .darkroom.is-lit { --dr-bg: #231A1B; --dr-glow: rgba(255, 196, 120, .14); --dr-paper: #F3ECE6; --dr-tape: #D9C9A8; }
+}
+
+/* pintu & lampu merah */
+.dr-head {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  max-width: 38rem; margin-inline: auto; text-align: center;
+}
+.dr-head p { max-width: 34em; }
+.safelight {
+  position: relative;
+  width: 74px; height: 34px; margin-bottom: .6rem;
+  border-radius: 8px 8px 14px 14px;
+  background: linear-gradient(#2B2324, #171112);
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .06);
+}
+.safelight::before { /* wayar dari siling */
+  content: ""; position: absolute; bottom: 100%; left: 50%;
+  width: 2px; height: 5.5rem; margin-left: -1px;
+  background: linear-gradient(#0000, #3A2C2C 40%);
+}
+.safelight i {
+  position: absolute; inset: 8px 9px 6px;
+  border-radius: 4px 4px 8px 8px;
+  background: radial-gradient(circle at 50% 40%, #FF8A6A, #FF2A1A 55%, #B3120A);
+  box-shadow: 0 0 14px 4px rgba(255, 50, 30, .75), 0 0 80px 30px rgba(255, 40, 24, .35);
+  animation: hum 4s ease-in-out infinite;
+}
+@keyframes hum { 50% { opacity: .82; } }
+.darkroom.is-lit .safelight i { background: #3A1512; box-shadow: none; animation: none; }
+
+.dr-sign {
+  padding: .45rem .9rem;
+  border: 1.5px solid currentColor; border-radius: 6px;
+  font: 700 .7rem/1.2 var(--body); letter-spacing: .2em; text-transform: uppercase;
+  color: #FF5A47;
+  text-shadow: 0 0 10px rgba(255, 60, 40, .8);
+  box-shadow: 0 0 18px rgba(255, 50, 30, .35), inset 0 0 12px rgba(255, 50, 30, .25);
+}
+.dr-sign .when-lit { display: none; }
+.darkroom.is-lit .dr-sign { color: var(--dr-muted); text-shadow: none; box-shadow: none; }
+.darkroom.is-lit .dr-sign .when-dark { display: none; }
+.darkroom.is-lit .dr-sign .when-lit { display: inline; }
+
+.darkroom .hall-no { color: var(--dr-hot); }
+.darkroom h3 {
+  font-size: clamp(3.4rem, 12vw, 6.4rem); font-style: italic; line-height: .95;
+  color: var(--dr-title);
+  text-shadow: 0 0 40px rgba(255, 60, 40, .45);
+}
+.darkroom.is-lit h3 { text-shadow: none; }
+.dr-rule {
+  padding: .7rem 1rem; font-size: .92rem;
+  border: 1px dashed color-mix(in srgb, var(--dr-hot) 55%, transparent); border-radius: 10px;
+}
+.dr-rule strong { color: var(--dr-hot); }
+.darkroom .wx {
+  justify-content: center; text-align: left;
+  color: var(--dr-hot);
+  border-top-color: color-mix(in srgb, var(--dr-hot) 35%, transparent);
+}
+
+/* tali jemuran */
+.lines { display: flex; flex-direction: column; gap: 3rem; }
+.tape {
+  position: relative; z-index: 2;
+  display: inline-block; margin: 0 0 .5rem -.2rem;
+  padding: .15rem .75rem .2rem;
+  font: 600 1.3rem/1.2 var(--hand);
+  color: var(--dr-tape-ink);
+  background: var(--dr-tape);
+  rotate: -2deg;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  clip-path: polygon(1% 10%, 99% 0, 100% 88%, 0 100%);
+}
+.line-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: start;
+  padding: 22px var(--pad) calc(var(--sag) + .5rem);
+}
+.line-track::before, .line-track::after { /* cangkuk di hujung tali */
+  content: ""; position: absolute; top: 17px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--dr-string);
+}
+.line-track::before { left: calc(var(--pad) - 5px); }
+.line-track::after { right: calc(var(--pad) - 5px); }
+.string {
+  position: absolute; top: 22px; left: var(--pad);
+  width: calc(100% - 2 * var(--pad)); height: var(--sag);
+  overflow: visible; pointer-events: none;
+}
+.string path { fill: none; stroke: var(--dr-string); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.line.is-film { --sag: 10px; }
+
+/* sekeping gambar: tergantung pada penyepit, ikut lengkung tali */
+.print {
+  --i: 0;
+  --tilt: -2deg;
+  --x: calc((var(--i) + .5) / var(--n));
+  position: relative; margin: 0;
+  justify-self: center;
+  width: min(calc(100% - 1.6rem), 26rem);
+  display: flex; flex-direction: column; gap: .8rem;
+  translate: 0 calc(var(--sag) * 4 * var(--x) * (1 - var(--x)));
+  rotate: var(--tilt);
+  transform-origin: 50% 0;
+}
+.print.p { width: min(72%, 17rem); }
+.line-track > figure:nth-of-type(2) { --i: 1; }
+.line-track > figure:nth-of-type(3) { --i: 2; }
+.line-track > figure:nth-of-type(4) { --i: 3; }
+.line-track > figure:nth-of-type(4n+2) { --tilt: 1.6deg; }
+.line-track > figure:nth-of-type(4n+3) { --tilt: -.9deg; }
+.line-track > figure:nth-of-type(4n+4) { --tilt: 2.3deg; }
+.line-track > .print.strip { --tilt: -.5deg; width: min(calc(100% - 1.6rem), 46rem); }
+
+.print::before { /* penyepit kayu */
+  content: ""; position: absolute; z-index: 5; top: -17px; left: 50%;
+  width: 11px; height: 30px; margin-left: -5.5px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, var(--dr-peg) 0 42%, var(--dr-peg-dark) 42% 58%, var(--dr-peg) 58%);
+  box-shadow: 0 4px 5px -1px rgba(0, 0, 0, .55);
+}
+.print::after { /* spring besi */
+  content: ""; position: absolute; z-index: 6; top: -9px; left: 50%;
+  width: 15px; height: 5px; margin-left: -7.5px; border-radius: 3px;
+  background: var(--dr-spring);
+}
+.print.strip::before { left: 12%; }
+.print.strip::after { /* jalur filem guna dua penyepit */
+  top: -17px; left: 88%;
+  width: 11px; height: 30px; margin-left: -5.5px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, var(--dr-peg) 0 42%, var(--dr-peg-dark) 42% 58%, var(--dr-peg) 58%);
+  box-shadow: 0 4px 5px -1px rgba(0, 0, 0, .55);
+}
+
+.paper {
+  position: relative;
+  padding: 7px;
+  background: var(--dr-paper);
+  box-shadow: 0 18px 28px -16px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(0, 0, 0, .05);
+  transition: translate .3s ease;
+}
+.paper img { display: block; width: 100%; height: auto; }
+.paper:focus-visible { outline: 3px solid var(--dr-hot); outline-offset: 4px; }
+/* lampu merah mewarnakan semua benda dalam bilik */
+.paper::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: #FF2E1F; mix-blend-mode: multiply;
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.js .darkroom:not(.is-lit) .print:not(.empty) .paper::after { opacity: .5; }
+
+/* jalur filem: tiga gambar dashboard */
+.film {
+  display: grid; grid-template-columns: 16fr 9fr 16fr; gap: 8px; align-items: center;
+  padding: 18px 10px;
+  background:
+    linear-gradient(90deg, rgba(240, 225, 215, .8) 0 7px, #0000 7px) 0 5px / 14px 7px repeat-x,
+    linear-gradient(90deg, rgba(240, 225, 215, .8) 0 7px, #0000 7px) 0 calc(100% - 5px) / 14px 7px repeat-x,
+    #1C1513;
+}
+
+/* belum dicuci: kertas kosong, bayang gambar samar-samar */
+.js .print[data-no]:not(.is-dev) .paper { cursor: pointer; }
+@media (hover: hover) {
+  .js .print[data-no]:not(.is-dev) .paper:hover { translate: 0 -3px; }
+}
+.js .print[data-no]:not(.is-dev) .paper img {
+  opacity: .06;
+  filter: grayscale(1) contrast(.5) brightness(1.7) blur(4px);
+}
+.js .print[data-no]:not(.is-dev) .paper::before {
+  content: "tekan untuk cuci";
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-items: center;
+  font: 600 1.35rem/1 var(--hand);
+  color: rgba(110, 30, 24, .6);
+}
+.js .print[data-no]:not(.is-dev) .film::before { color: rgba(255, 205, 195, .65); }
+
+/* tengah dicuci: gambar timbul, kertas berayun, air menitik */
+.print.is-developing { animation: swing 2.6s ease-out; }
+.print.is-developing .paper img { animation: develop 3.4s cubic-bezier(.25, .1, .25, 1) both; }
+.print.is-developing .film img:nth-child(2) { animation-delay: .35s; }
+.print.is-developing .film img:nth-child(3) { animation-delay: .7s; }
+.print.is-developing .paper::before {
+  content: ""; position: absolute; z-index: 3; left: 62%; bottom: -3px;
+  width: 7px; height: 10px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 45% 45%;
+  background: rgba(255, 150, 135, .85);
+  animation: drip 1.5s ease-in .6s 2 both;
+}
+@keyframes develop {
+  0%   { opacity: .06; filter: grayscale(1) contrast(.5) brightness(1.7) blur(4px); }
+  30%  { opacity: .45; filter: grayscale(1) contrast(.65) brightness(1.45) blur(2px); }
+  70%  { opacity: .9;  filter: grayscale(.4) contrast(.9) brightness(1.1) blur(.4px); }
+  100% { opacity: 1;   filter: none; }
+}
+@keyframes swing {
+  0%   { rotate: var(--tilt); }
+  15%  { rotate: calc(var(--tilt) + 4deg); }
+  35%  { rotate: calc(var(--tilt) - 3deg); }
+  55%  { rotate: calc(var(--tilt) + 1.6deg); }
+  75%  { rotate: calc(var(--tilt) - .8deg); }
+  100% { rotate: var(--tilt); }
+}
+@keyframes drip {
+  0%   { transform: translateY(0) scale(.2); opacity: 0; }
+  35%  { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(140px) scale(.8, 1.2); opacity: 0; }
+}
+
+/* label: tulisan tangan, keluar lepas gambar siap */
+.darkroom figcaption { gap: .25rem; font-size: .9rem; }
+.darkroom figcaption .no { color: var(--dr-muted); }
+.darkroom figcaption h4 { font-family: var(--hand); font-size: 1.55rem; line-height: 1.05; color: var(--dr-ink); }
+.darkroom figcaption p:last-child { color: var(--dr-muted); }
+.js .darkroom figcaption > :not(.no) { transition: opacity .9s ease 1.6s, translate .9s ease 1.6s; }
+.js .print[data-no]:not(.is-dev) figcaption > :not(.no) { opacity: 0; translate: 0 6px; }
+.js .print[data-no]:not(.is-dev) figcaption .no::after { content: " · belum dicuci"; }
+
+/* penyepit kosong untuk pertemuan seterusnya */
+.print.empty .paper {
+  aspect-ratio: 3 / 4; padding: 0;
+  display: grid; place-items: center;
+  background: transparent; box-shadow: none;
+  border: 2px dashed var(--dr-muted);
+  font: 2.6rem/1 var(--display); color: var(--dr-muted);
+}
+
+/* panel: kiraan + suis lampu, melekat di bawah skrin sepanjang dalam bilik */
+.dr-panel {
+  position: sticky; z-index: 10;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  align-self: center;
+  display: none; align-items: center; gap: .9rem;
+  padding: .45rem .5rem .45rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(24, 10, 10, .84);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 110, 90, .28);
+  color: #F4CFC8;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .7);
+}
+.js .dr-panel { display: flex; }
+.darkroom.is-lit .dr-panel {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border-color: var(--line); color: var(--ink);
+}
+.dr-count { font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dr-count b { color: #FF6A55; }
+.darkroom.is-lit .dr-count b { color: var(--accent); }
+.dr-pips { display: flex; gap: 4px; }
+.dr-pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 120, 100, .22); transition: background .4s, box-shadow .4s; }
+.dr-pips i.on { background: #FF4A35; box-shadow: 0 0 6px rgba(255, 70, 50, .9); }
+.darkroom.is-lit .dr-pips i.on { background: var(--accent); box-shadow: none; }
+
+.switch {
+  display: inline-flex; align-items: center; gap: .55rem;
+  padding: .3rem .85rem .3rem .35rem;
+  border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .07); color: inherit;
+  font: 600 .85rem/1 var(--body); white-space: nowrap; cursor: pointer;
+}
+.switch:disabled { cursor: not-allowed; opacity: .55; }
+.plate {
+  position: relative; flex: none;
+  width: 22px; height: 32px; border-radius: 5px;
+  background: linear-gradient(#EDE6DE, #CFC6BC);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 2px rgba(0, 0, 0, .4);
+}
+.rocker {
+  position: absolute; left: 6px; right: 6px; top: 5px; height: 12px; border-radius: 3px;
+  background: linear-gradient(#BFB5AA, #F7F2EC);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  transition: top .15s ease;
+}
+.darkroom.is-lit .rocker { top: 15px; background: linear-gradient(#F7F2EC, #BFB5AA); box-shadow: 0 -2px 0 rgba(0, 0, 0, .25); }
+.darkroom.is-complete:not(.is-lit) .switch {
+  background: #FFD27A; color: #3A1A0A;
+  animation: beckon 1.8s ease-in-out infinite;
+}
+@keyframes beckon { 50% { box-shadow: 0 0 0 6px rgba(255, 210, 122, .25), 0 0 24px rgba(255, 210, 122, .6); } }
+.darkroom.is-lit .switch { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+/* penutup bilik: keluar bila lampu dibuka */
+.dr-end { display: none; flex-direction: column; align-items: center; gap: .8rem; text-align: center; }
+.darkroom.is-lit .dr-end { display: flex; animation: rise 1.2s ease .3s both; }
+.dr-end p:not(.hand) { max-width: 30em; }
+.dr-reset {
+  padding: .4rem; border: 0; background: none;
+  font: 500 .85rem var(--body); color: var(--dr-muted);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+/* telefon: setiap tali jadi jalur yang boleh digeser ke tepi */
+@media (max-width: 700px) {
+  .darkroom { --sag: 34px; padding-block: 4.5rem 3rem; gap: 2.75rem; }
+  .safelight::before { height: 4.5rem; }
+  .line-scroll {
+    margin-inline: -18px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .line-scroll::-webkit-scrollbar { display: none; }
+  .line-track { --pad: 15vw; width: max-content; grid-template-columns: repeat(var(--n), 70vw); }
+  .line.is-film .line-track { grid-template-columns: 165vw; }
+  .lines { gap: 1.75rem; }
+  .print { scroll-snap-align: center; width: calc(100% - 1.4rem); }
+  .print.p { width: 80%; }
+  .line-track > .print.strip { width: calc(100% - 1.4rem); }
+  .tape::after { content: " · geser →"; }
+  .dr-pips { display: none; }
+  /* telefon: pemain lagu jadi piring hitam kecil je, tak tutup tulisan */
+  .player { padding: .3rem; }
+  .player-text { display: none; }
 }

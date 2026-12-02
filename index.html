@@ -9,8 +9,45 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;700&family=Caveat:wght@600&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="muzik.js" defer></script>
+  <script src="bilik-gelap.js" defer></script>
 </head>
 <body>
+
+<!-- ============ PINTU MASUK: tiket + lagu ============
+     Browser tak bagi lagu main sendiri. Jadi dia kena tekan tiket dulu,
+     baru lagu mula. Tukar lagu: letak fail dalam songs/ dan ubah src di bawah. -->
+<audio id="lagu" src="songs/Olivia_Rodrigo_-_drop_dead_2026_(mp3.pm).aac" preload="auto" loop></audio>
+
+<div class="gate" id="gate">
+  <button class="ticket" type="button" aria-describedby="gate-note">
+    <span class="ticket-main">
+      <span class="ticket-kicker">Muzium Kecil Kita</span>
+      <span class="ticket-title">Tiket Masuk</span>
+      <span class="ticket-rows">
+        <span><b>Pengunjung</b> Kau seorang</span>
+        <span><b>Harga</b> Percuma. Bayar dengan senyum.</span>
+        <span><b>Sah sampai</b> Selama-lamanya</span>
+      </span>
+    </span>
+    <span class="ticket-stub" aria-hidden="true">
+      <span>No.</span>
+      <strong>0001</strong>
+      <span>Masuk</span>
+    </span>
+  </button>
+  <p class="gate-tap">Tekan tiket untuk masuk</p>
+  <p class="gate-note" id="gate-note">Pakai earphone, kuatkan volume sikit. Ada lagu yang aku pilih untuk kau.</p>
+</div>
+
+<button class="player" type="button" aria-pressed="true" aria-label="Lagu: drop dead, Olivia Rodrigo" hidden>
+  <span class="disc" aria-hidden="true"></span>
+  <span class="player-text" aria-hidden="true">
+    <span class="player-title">drop dead</span>
+    <span class="player-artist">Olivia Rodrigo</span>
+  </span>
+</button>
 
 <!-- Ikon cuaca (dipakai semula dengan <use>) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,6 +56,7 @@
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15z"/><path class="drop" d="M9 18.5l-1 2.5M13 18.5l-1 2.5M17 18.5l-1 2.5"/></symbol>
   <symbol id="i-partly" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="3.5"/><path d="M8.5 2v1.5M2 8.5h1.5M3.9 3.9l1 1M13.1 3.9l-1 1"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7 4.8 4.8 0 0 0-9.2 1.3A2.9 2.9 0 0 0 9 20z"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
 </svg>
 
 <!-- ============ BAHAGIAN 1: RAMALAN CUACA HATI ============ -->
@@ -72,7 +110,7 @@
   <!-- ============ BAHAGIAN 2: MUZIUM KECIL KITA ============ -->
   <section class="museum" aria-labelledby="t-museum">
     <header class="museum-head">
-      <p class="eyebrow">Koleksi Tetap · 3 Dewan · 18 Bahan Pameran</p>
+      <p class="eyebrow">Koleksi Tetap · 4 Dewan · 41 Bahan Pameran</p>
       <h2 id="t-museum">Muzium Kecil Kita</h2>
       <p>Masuk percuma. Pengunjung yang dibenarkan: kau seorang. Setiap gambar dalam ni, aku simpan macam barang berharga.</p>
     </header>
@@ -81,7 +119,7 @@
     <article class="hall" aria-labelledby="t-hall1">
       <div class="hall-intro">
         <figure class="exhibit feature">
-          <div class="frame"><img src="muzium/001.jpg" alt="Dia memegang jambak bunga konvokesyen dengan teddy bear bertopi graduan" loading="lazy"></div>
+          <div class="frame"><img src="muzium/001.jpg" width="1280" height="960" alt="Dia memegang jambak bunga konvokesyen dengan teddy bear bertopi graduan" loading="lazy"></div>
           <figcaption>
             <p class="no">No. 001</p>
             <h4>Bunga Pertama</h4>
@@ -99,39 +137,39 @@
 
       <div class="wall">
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/002.jpg" alt="Pantulan cermin: dia membetulkan kolar jubah, aku mengambil gambar di belakang" loading="lazy"></div>
+          <div class="frame"><img src="muzium/002.jpg" width="960" height="1280" alt="Pantulan cermin: dia membetulkan kolar jubah, aku mengambil gambar di belakang" loading="lazy"></div>
           <figcaption><p class="no">No. 002</p><h4>Pantulan Kaca</h4><p>Kau sibuk betulkan kolar jubah. Aku pula sibuk curi snap kau dari belakang HOHOHHO.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/004.jpg" alt="Selfie berdua dalam kereta, cahaya matahari jatuh atas muka dia" loading="lazy"></div>
+          <div class="frame"><img src="muzium/004.jpg" width="1280" height="960" alt="Selfie berdua dalam kereta, cahaya matahari jatuh atas muka dia" loading="lazy"></div>
           <figcaption><p class="no">No. 003</p><h4>Cahaya Petang</h4><p>Matahari pun nak tumpang tengok muka kau. Pura2 faham je la ek perasaan org tu.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/006.jpg" alt="Dia memakai lip tint di tempat duduk penumpang" loading="lazy"></div>
+          <div class="frame"><img src="muzium/006.jpg" width="960" height="1280" alt="Dia memakai lip tint di tempat duduk penumpang" loading="lazy"></div>
           <figcaption><p class="no">No. 004</p><h4>Touch-up Sebelum Bergambar</h4><p>Kau x perasan aku ambil gambar ni. Padahal kau dah cantik pun tanpa touch-up werkk.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/005.jpg" alt="Dia buat peace di tempat duduk penumpang, aku di tempat pemandu" loading="lazy"></div>
+          <div class="frame"><img src="muzium/005.jpg" width="1280" height="960" alt="Dia buat peace di tempat duduk penumpang, aku di tempat pemandu" loading="lazy"></div>
           <figcaption><p class="no">No. 005</p><h4>Peace Dari Seat Sebelah</h4><p>Driver bertugas hari tu: si endut. Penumpang paling comel: si miwwyaaa.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/007.jpg" alt="Pantulan kaca: dia memakai topi graduan dan buat peace dengan dua tangan" loading="lazy"></div>
+          <div class="frame"><img src="muzium/007.jpg" width="960" height="1280" alt="Pantulan kaca: dia memakai topi graduan dan buat peace dengan dua tangan" loading="lazy"></div>
           <figcaption><p class="no">No. 006</p><h4>Dua Peace, Satu Jurugambar-diana</h4><p>Topi konvo senget sikit. Senyum kau pula tepat kena kat hati aku. eittts</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/003.jpg" alt="Kami berdiri berdua di parking, aku menunjuk ke arah dia yang berjubah graduan" loading="lazy"></div>
+          <div class="frame"><img src="muzium/003.jpg" width="960" height="1280" alt="Kami berdiri berdua di parking, aku menunjuk ke arah dia yang berjubah graduan" loading="lazy"></div>
           <figcaption><p class="no">No. 007</p><h4>Tunjuk Siapa Graduan</h4><p>Hari tu hari kau. Aku cuma tolong tunjuk kat semua orang.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/009.jpg" alt="Selfie dalam kereta, ada orang tersenyum di belakang" loading="lazy"></div>
+          <div class="frame"><img src="muzium/009.jpg" width="1280" height="960" alt="Selfie dalam kereta, ada orang tersenyum di belakang" loading="lazy"></div>
           <figcaption><p class="no">No. 008</p><h4>Ada Yang Mengintai</h4><p>Ada orang kat belakang senyum tengok kita. Aku pun senyum ja. Tak berhenti dari pagi. kottt</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/008.jpg" alt="Kami berdiri sebelah-menyebelah, dia memegang jambak bunga" loading="lazy"></div>
+          <div class="frame"><img src="muzium/008.jpg" width="960" height="1280" alt="Kami berdiri sebelah-menyebelah, dia memegang jambak bunga" loading="lazy"></div>
           <figcaption><p class="no">No. 009</p><h4>Sebelah-menyebelah</h4><p>Gambar pertama kita berdiri berdua. Mencuba cover gugup konon. Nampak tak?</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/011.jpg" alt="Dia bergaya dengan jubah dan topi graduan di bawah pokok" loading="lazy"></div>
+          <div class="frame"><img src="muzium/011.jpg" width="960" height="1280" alt="Dia bergaya dengan jubah dan topi graduan di bawah pokok" loading="lazy"></div>
           <figcaption><p class="no">No. 010</p><h4>Graduan</h4><p>Tahniah,sayang.Eh miwyaaa ba. Awassss. Semua penat kau selama ni akhirnya terbayar, Alhamdulillah pahit manis di IKN dah berhasil etchingg.</p></figcaption>
         </figure>
       </div>
@@ -141,7 +179,7 @@
     <article class="hall" aria-labelledby="t-hall2">
       <div class="hall-intro">
         <figure class="exhibit feature">
-          <div class="frame"><img src="muzium/015.jpg" alt="Selfie berdua di tepi tasik waktu senja, jambatan bercahaya di belakang" loading="lazy"></div>
+          <div class="frame"><img src="muzium/015.jpg" width="1280" height="720" alt="Selfie berdua di tepi tasik waktu senja, jambatan bercahaya di belakang" loading="lazy"></div>
           <figcaption>
             <p class="no">No. 011</p>
             <h4>Senja Tepi Jambatan</h4>
@@ -159,19 +197,19 @@
 
       <div class="wall">
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/012.jpg" alt="Selfie berdua di kedai makan pada waktu malam, dia buat peace" loading="lazy"></div>
+          <div class="frame"><img src="muzium/012.jpg" width="1280" height="720" alt="Selfie berdua di kedai makan pada waktu malam, dia buat peace" loading="lazy"></div>
           <figcaption><p class="no">No. 012</p><h4>Peace Sebelum Order</h4><p>Kedai makan, waktu malam, pastu kau duduk sebelah aku. Itu dah cukup happy.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/016.jpg" alt="Dia tergelak sambil mencapai beg" loading="lazy"></div>
+          <div class="frame"><img src="muzium/016.jpg" width="1280" height="720" alt="Dia tergelak sambil mencapai beg" loading="lazy"></div>
           <figcaption><p class="no">No. 013</p><h4>Gelak Yang Tak Sempat Pose</h4><p>Kau tengah gelak, tangan tengah capai beg. Gambar paling jujur malam tu.</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/014.jpg" alt="Selfie bertiga di kedai makan, semua buat peace" loading="lazy"></div>
+          <div class="frame"><img src="muzium/014.jpg" width="1280" height="720" alt="Selfie bertiga di kedai makan, semua buat peace" loading="lazy"></div>
           <figcaption><p class="no">No. 014</p><h4>Bertiga</h4><p>Malam tu ada diana sekali. Tapi mata aku tetap cari kau. Dasar mulut manis redflaggggg</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/018.jpg" alt="Jambatan bercahaya dan pantulan lampu di tasik waktu senja" loading="lazy"></div>
+          <div class="frame"><img src="muzium/018.jpg" width="1280" height="960" alt="Jambatan bercahaya dan pantulan lampu di tasik waktu senja" loading="lazy"></div>
           <figcaption><p class="no">No. 015</p><h4>Pemandangan Sampingan</h4><p>Jambatan ni memang cantik. Tapi tak secantik orang yang berdiri sebelah sia masa tu.</p></figcaption>
         </figure>
       </div>
@@ -181,7 +219,7 @@
     <article class="hall" aria-labelledby="t-hall3">
       <div class="hall-intro">
         <figure class="exhibit feature">
-          <div class="frame"><img src="muzium/020.jpg" alt="Selfie berdua dalam kereta, dia tersenyum dan buat peace" loading="lazy"></div>
+          <div class="frame"><img src="muzium/020.jpg" width="1280" height="720" alt="Selfie berdua dalam kereta, dia tersenyum dan buat peace" loading="lazy"></div>
           <figcaption>
             <p class="no">No. 016</p>
             <h4>Senyum Lepas Reda</h4>
@@ -199,17 +237,213 @@
 
       <div class="wall">
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/021.jpg" alt="Swafoto dekat muka dia, bertudung biru, tersenyum" loading="lazy"></div>
+          <div class="frame"><img src="muzium/021.jpg" width="960" height="1280" alt="Swafoto dekat muka dia, bertudung biru, tersenyum" loading="lazy"></div>
           <figcaption><p class="no">No. 017</p><h4>Muka Yang Aku Rindu</h4><p>Muka ni. Muka yang aku nak jaga elok-elok lepas ni.KALAU JoDOH LA TAPi</p></figcaption>
         </figure>
         <figure class="exhibit">
-          <div class="frame"><img src="muzium/022.jpg" alt="Swafoto dia di mall yang dihias lampu perayaan" loading="lazy"></div>
+          <div class="frame"><img src="muzium/022.jpg" width="960" height="1280" alt="Swafoto dia di mall yang dihias lampu perayaan" loading="lazy"></div>
           <figcaption><p class="no">No. 018</p><h4>Lampu-lampu Mall</h4><p>Lampu keliling kau banyak. Yang paling terang tetap miwyaaa.</p></figcaption>
         </figure>
-        <figure class="exhibit soon">
-          <div class="frame"><span>+</span></div>
-          <figcaption><p class="no">No. 019</p><h4>Pameran Akan Datang</h4><p>Dinding ni aku biar kosong untuk pertemuan keempat, kelima, dan seterusnya. Insya-Allah.Heee haaaa</p></figcaption>
-        </figure>
+      </div>
+    </article>
+
+    <!-- ===== DEWAN 4: BILIK GELAP =====
+         Gambar tergantung pada tali, belum dicuci. Dia tekan satu-satu, gambar timbul.
+         Bila semua siap, suis lampu terbuka. Gambar dari folder Kenangan/.
+         Tukar ayat: ubah <h4> dan <p> dalam setiap figcaption. -->
+    <article class="hall darkroom" id="bilik-gelap" aria-labelledby="t-hall4">
+      <header class="dr-head">
+        <div class="safelight" aria-hidden="true"><i></i></div>
+        <p class="dr-sign"><span class="when-dark">Sedang dicuci · Jangan buka pintu</span><span class="when-lit">Lampu dah buka · Masuk la</span></p>
+        <p class="hall-no">Dewan 4 · Pertemuan Keempat</p>
+        <h3 id="t-hall4">Bilik Gelap</h3>
+        <p>Dewan ni lain sikit. Gambar pertemuan keempat kita belum siap dicuci. Aku nak kau sendiri yang cuci, satu-satu.</p>
+        <p>Malam tu kita ke Ayam Gepuk Top Global Kinrara, lepas tu lepak ZUS. Selfie dalam kereta sampai phone pun penat. Diana jadi jurugambar tak bergaji, macam biasa.</p>
+        <p class="dr-rule"><strong>Cara guna:</strong> tekan setiap kertas untuk cuci gambar. Lampu cuma boleh dibuka bila semua dah siap.</p>
+        <p class="wx"><svg aria-hidden="true"><use href="#i-moon"/></svg>Rekod cuaca: malam. Suhu: pedas tahap sambal ayam gepuk. Hati: hangat sepanjang jalan.</p>
+      </header>
+
+      <div class="lines">
+
+        <div class="line">
+          <p class="tape">Gulungan 1 · Atas Awan</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:2">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print" data-no="019">
+                <div class="paper"><img src="Kenangan/001.jpg" width="1280" height="960" alt="Dia bertudung krim, selfie di FamilyMart dengan beg penuh barang di sebelah" loading="lazy"></div>
+                <figcaption><p class="no">No. 019</p><h4>Singgah FamilyMart beyiii roti bun</h4><p>Beg dah penuh, tapi kau masih sempat selfie. Prioriti betul.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="020">
+                <div class="paper"><img src="Kenangan/002.jpg" width="1280" height="960" alt="Dia selfie di tempat duduk kapal terbang, bertudung krim" loading="lazy"></div>
+                <figcaption><p class="no">No. 020</p><h4>Atas Awan</h4><p>Kau dalam kapal pastu atas awan, aku kat bawah jadi stesen cuaca kat bawah. Meramal perasaan ini ikut altitud.</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 2 · Dalam Kereta</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:3">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print" data-no="021">
+                <div class="paper"><img src="Kenangan/003.jpg" width="1280" height="960" alt="Selfie berdua dalam kereta waktu malam, dia buat peace bawah dagu" loading="lazy"></div>
+                <figcaption><p class="no">No. 021</p><h4>Malam Tu tibe dia decide nak pakai spec.Muka nampak lain</h4><p>Lampu dlm kereta malap, tp senyum kau cukup terang untuk ganti headlight kereta depan .</p></figcaption>
+              </figure>
+              <figure class="print" data-no="022">
+                <div class="paper"><img src="Kenangan/005.jpg" width="1280" height="960" alt="Selfie berdua dalam kereta, aku menyenget ke arah dia" loading="lazy"></div>
+                <figcaption><p class="no">No. 022</p><h4>Senget Sikit</h4><p>Aku senget ke arah miwyaaa. Bukan sengaja, graviti je. Kononnya.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="023">
+                <div class="paper"><img src="Kenangan/004.jpg" width="1280" height="960" alt="Selfie bertiga dalam kereta, Diana di tempat duduk belakang" loading="lazy"></div>
+                <figcaption><p class="no">No. 023</p><h4>Penumpang Belakang</h4><p>Diana kena paksa masuk frame juga. Tiga orang dalam satu kereta, tapi yang paling bising hati aku.dup dap dupdap dapdapdup</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 3 · Kereta Penuh</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:3">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print" data-no="024">
+                <div class="paper"><img src="Kenangan/007.jpg" width="1280" height="960" alt="Selfie bertiga dalam kereta, dia dan aku buat peace, Diana mengenyit mata di belakang" loading="lazy"></div>
+                <figcaption><p class="no">No. 024</p><h4>Ambil Sekali Lagi</h4><p>Takut yang tadi blur, kononnya. Padahal aku cuma nak tengok kau senyum sekali lagi.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="025">
+                <div class="paper"><img src="Kenangan/008.jpg" width="1280" height="960" alt="Selfie bertiga dalam kereta, semua tersenyum" loading="lazy"></div>
+                <figcaption><p class="no">No. 025</p><h4>Satu Kereta Penuh</h4><p>Muka semua dah penat barai, tapi happy. Itu tanda malam yang bagus(sedih sebab nak berpisah jauh).</p></figcaption>
+              </figure>
+              <figure class="print" data-no="026">
+                <div class="paper"><img src="Kenangan/019.jpg" width="1280" height="720" alt="Dia dalam kereta waktu malam, Diana dan aku di belakang dalam gelap" loading="lazy"></div>
+                <figcaption><p class="no">No. 026</p><h4>Pandangan Sisi</h4><p>Kau tengok depan. Aku tah tengok kau. Diana tengok kita berdua. ya roundabout dalam kereta.</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 4 · Mengintai</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:3">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print" data-no="027">
+                <div class="paper"><img src="Kenangan/009.jpg" width="1080" height="810" alt="Pandangan dari tempat duduk belakang: kami selfie guna phone di dashboard, muka jurugambar terpantul dalam cermin" loading="lazy"></div>
+                <figcaption><p class="no">No. 027</p><h4>Jurugambar Dalam Cermin</h4><p>Gambar ni diambil dari seat belakang by diana. Nampak tak muka diana dalam cermin? Saksi utama malam tu.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="028">
+                <div class="paper"><img src="Kenangan/015.jpg" width="1280" height="720" alt="Dia mengintai di sebalik headrest kereta dalam gelap, aku menjeling ke arah dia" loading="lazy"></div>
+                <figcaption><p class="no">No. 028</p><h4>Sorok Separuh</h4><p>Kau sorok separuh muka belakang bantal tuting. Aku tingokkkk dengan sepenuh hati.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="029">
+                <div class="paper"><img src="Kenangan/016.jpg" width="1280" height="720" alt="Dia dan aku tersenyum dalam gelap, dia di sebalik headrest" loading="lazy"></div>
+                <figcaption><p class="no">No. 029</p><h4>Gambar paling sweet</h4><p>Dua gaya berbeza tapi dua2 zahirkan keselesaan bersama.</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line is-film">
+          <p class="tape">Gulungan 5 · Filem Dashboard</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:1">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print strip" data-no="030-032">
+                <div class="paper film">
+                  <img src="Kenangan/010.jpg" width="1080" height="810" alt="Phone di dashboard merakam kami, skrin GPS menunjuk arah ke Ayam Gepuk Top Global Kinrara" loading="lazy">
+                  <img src="Kenangan/011.jpg" width="810" height="1080" alt="Phone di dashboard merakam kami buat peace dalam gelap" loading="lazy">
+                  <img src="Kenangan/012.jpg" width="1080" height="810" alt="Phone di dashboard merakam kami buat peace, peta GPS di belakang" loading="lazy">
+                </div>
+                <figcaption><p class="no">No. 030 – 032</p><h4>Filem Dashboard</h4><p>Phone atas dashboard, ni depan Ayam Gepuk Top Global(hampeh) Kinrara. Tiga kali cuba, tiga kali tak sempat pose betul-betul. Semua aku simpan.</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 6 · Ayam Gepuk</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:4">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print p" data-no="033">
+                <div class="paper"><img src="Kenangan/018.jpg" width="962" height="1280" alt="Dia dan Diana beratur di kedai Ayam Gepuk, dia menoleh ke kamera" loading="lazy"></div>
+                <figcaption><p class="no">No. 033</p><h4>Barisan Ayam Gepuk</h4><p>Barisan panjang, tapi kau masih toleh belakang cari aku. Lapar pun masih ingat aku. Terharu (padahal si miwyaa pehal snap aku ni).</p></figcaption>
+              </figure>
+              <figure class="print p" data-no="034">
+                <div class="paper"><img src="Kenangan/017.jpg" width="960" height="1280" alt="Dia buat peace dengan dua tangan di kedai makan, segelas air merah di depan" loading="lazy"></div>
+                <figcaption><p class="no">No. 034</p><h4>Dua Peace, Satu Air Merah</h4><p>Air kosong warna, sambal pedas, peace dua tangan. Kombinasi paling bahaya untuk hati aku.werkkkk</p></figcaption>
+              </figure>
+              <figure class="print p" data-no="035">
+                <div class="paper"><img src="Kenangan/020.jpg" width="720" height="1280" alt="Selfie berdua di meja makan, dia melambai, segelas air merah di sebelah" loading="lazy"></div>
+                <figcaption><p class="no">No. 035</p><h4>Lambai Dari Sebelah</h4><p>Kau lambai kat kamera macam kita jauh. Padahal duduk sebelah je. Aku lambai balik dalam hati.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="036">
+                <div class="paper"><img src="Kenangan/006.jpg" width="1280" height="960" alt="Selfie berdua di kedai makan, aku menongkat dagu, dua gelas air merah di meja" loading="lazy"></div>
+                <figcaption><p class="no">No. 036</p><h4>Tongkat Dagu</h4><p>Aku tongkat dagu, kau senyum. Rasanya dua-dua tengah fikir benda sama: bila nak jumpa lagi.Dua2 faham ni last jumpa</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 7 · ZUS</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:4">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print p" data-no="037">
+                <div class="paper"><img src="Kenangan/013.jpg" width="960" height="1280" alt="Dia tersenyum di kafe ZUS, logo wajah berjanggut di dinding belakang" loading="lazy"></div>
+                <figcaption><p class="no">No. 037</p><h4>Bawah Logo ZUS</h4><p>Logo Zus kat dinding tu ada janggut. Teda apa abis ayat sudah. yang pasti Dia comel.</p></figcaption>
+              </figure>
+              <figure class="print" data-no="038">
+                <div class="paper"><img src="Kenangan/014.jpg" width="1280" height="720" alt="Selfie bertiga di kafe, dia dan Diana buat peace" loading="lazy"></div>
+                <figcaption><p class="no">No. 038</p><h4>Bertiga Lagi</h4><p>Kali ni dalam kafe. Kau buat peace, Diana buat peace, aku buat muka paling happy.</p></figcaption>
+              </figure>
+              <figure class="print p" data-no="039">
+                <div class="paper"><img src="Kenangan/021.jpg" width="960" height="1280" alt="Dia tunduk dekat straw sambil tersenyum, Diana memegang phone, tiga cawan minuman di meja" loading="lazy"></div>
+                <figcaption><p class="no">No. 039</p><h4>Senyum Sebalik Straw</h4><p>Diana sibuk dengan phone. Kau sibuk dengan straw. Aku sibuk snap kau AHAHAHHAA.</p></figcaption>
+              </figure>
+              <figure class="print p" data-no="040">
+                <div class="paper"><img src="Kenangan/023.jpg" width="960" height="1280" alt="Tiga cawan minuman, kopi dan matcha, atas meja kayu" loading="lazy"></div>
+                <figcaption><p class="no">No. 040</p><h4>Tiga Cawan</h4><p>Dua kopi, satu matcha strawberry which is first try aku minum. Rasa dia aku dah lupa. Yang aku ingat cuma siapa duduk sebelah jer.</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="line">
+          <p class="tape">Gulungan 8 · Hujung Tali</p>
+          <div class="line-scroll">
+            <div class="line-track" style="--n:2">
+              <svg class="string" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 20 100 0"/></svg>
+              <figure class="print p" data-no="041">
+                <div class="paper"><img src="Kenangan/024.jpg" width="608" height="1080" alt="Dia selfie bertudung biru gelap sambil tersenyum, rak kedai di belakang" loading="lazy"></div>
+                <figcaption><p class="no">No. 041</p><h4>Gambar Paling Hujung</h4><p>Tudung biru lagi, senyum yang aku kenal. Aku gantung gambar ni paling hujung, sebab biarpon dia muka barai tapi aku nak dia yang paling lama melekat.</p></figcaption>
+              </figure>
+              <figure class="print p empty">
+                <div class="paper" aria-hidden="true">+</div>
+                <figcaption><p class="no">No. 042</p><h4>Penyepit Kosong</h4><p>Penyepit ni aku biar kosong untuk pertemuan kelima, keenam, dan seterusnya. Insya-Allah. Heee haaaa</p></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="dr-panel">
+        <p class="dr-count" aria-live="polite"><b>0</b><span> / 21 kertas dicuci</span></p>
+        <span class="dr-pips" aria-hidden="true"></span>
+        <button class="switch" type="button" disabled>
+          <span class="plate" aria-hidden="true"><span class="rocker"></span></span>
+          <span class="switch-label">Lampu berkunci</span>
+        </button>
+      </div>
+
+      <div class="dr-end">
+        <p class="hand">Semua dah siap dicuci.</p>
+        <p>Gambar boleh pudar lama-lama. Malam tu tak. Aku simpan dalam kepala, tak perlu lampu pun nampak jelas.</p>
+        <button class="dr-reset" type="button">Tutup lampu &amp; cuci semula</button>
       </div>
     </article>
   </section>
