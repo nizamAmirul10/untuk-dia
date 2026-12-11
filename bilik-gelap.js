@@ -18,6 +18,66 @@
 
   let state = { dev: [], lit: false };
 
+  // Mood muram: semua kertas jatuh dari tali & bergulung.
+  // Tekan sekali: kertas terbuka & tergantung balik. Tekan lagi: cuci.
+  // Kertas gugur (berpusing jatuh) bila tali tu mula nampak kat skrin.
+  const muram = document.body.classList.contains('muram');
+  const fallen = muram ? prints : [];
+  const seen = new Set();
+  // Bola kertas renyuk untuk setiap gambar. Kedudukan & arah baling lain-lain.
+  fallen.forEach((f, i) => {
+    const ball = document.createElement('span');
+    ball.className = 'renyuk';
+    ball.setAttribute('aria-hidden', 'true');
+    ball.appendChild(document.createElement('i'));
+    ball.style.setProperty('--bx', ((i * 37) % 50 - 25) + 'px');
+    ball.style.setProperty('--by', ((i * 23) % 24 - 8) + 'px');
+    ball.style.setProperty('--dari', (i % 2 ? 1 : -1) * (220 + (i % 3) * 70) + 'px');
+    ball.style.setProperty('--pusing', ((i * 53) % 360) + 'deg');
+    f.querySelector('.paper').appendChild(ball);
+  });
+  function tumble(line) {
+    line.querySelectorAll('.print.jatuh').forEach((f, i) => {
+      f.classList.remove('gugur'); void f.offsetWidth;
+      f.style.setProperty('--gugur-delay', (i * 220) + 'ms');
+      f.classList.add('gugur');
+    });
+  }
+  if (muram && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting || seen.has(e.target)) return;
+        seen.add(e.target);
+        tumble(e.target);
+      });
+    }, { threshold: 0.35 });
+    room.querySelectorAll('.line').forEach((l) => io.observe(l));
+  } else if (muram) {
+    room.querySelectorAll('.line').forEach((l) => { seen.add(l); });
+  }
+  function drop() {
+    fallen.forEach((f) => {
+      f.classList.add('jatuh');
+      f.querySelector('.paper').setAttribute('aria-label', 'Sangkut balik gambar No. ' + f.dataset.no);
+    });
+    seen.forEach(tumble);
+  }
+  function hang(fig) {
+    fig.classList.remove('jatuh', 'gugur');
+    fig.classList.add('is-hanging');
+    fig.querySelector('.paper').setAttribute('aria-label', 'Cuci gambar No. ' + fig.dataset.no);
+    const s = sfx();
+    if (s.click) s.click();
+    if (navigator.vibrate) navigator.vibrate(8);
+    setTimeout(() => fig.classList.remove('is-hanging'), reduce ? 0 : 1600);
+  }
+  // Tekan kertas: kalau jatuh, sangkut dulu. Kalau tergantung, cuci.
+  function press(fig) {
+    if (!fig) return;
+    if (fig.classList.contains('jatuh')) hang(fig);
+    else develop(fig);
+  }
+
   const pips = prints.map(() => pipsBox.appendChild(document.createElement('i')));
 
   function arm(fig) {
@@ -76,18 +136,19 @@
 
   // mula: semua kertas kosong
   prints.forEach(arm);
+  drop();
   update();
 
   room.addEventListener('click', (e) => {
     const paper = e.target.closest('.paper');
-    if (paper) develop(paper.closest('.print[data-no]'));
+    if (paper) press(paper.closest('.print[data-no]'));
   });
   room.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const paper = e.target.closest && e.target.closest('.paper[role="button"]');
     if (!paper) return;
     e.preventDefault();
-    develop(paper.closest('.print[data-no]'));
+    press(paper.closest('.print[data-no]'));
   });
 
   sw.addEventListener('click', () => {
@@ -100,7 +161,8 @@
   reset.addEventListener('click', () => {
     state = { dev: [], lit: false };
     room.classList.remove('is-lit');
-    prints.forEach((fig) => { fig.classList.remove('is-dev', 'is-developing'); arm(fig); });
+    prints.forEach((fig) => { fig.classList.remove('is-dev', 'is-developing', 'is-hanging'); arm(fig); });
+    drop();
     update();
     prints[0].querySelector('.paper').focus({ preventScroll: true });
     room.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });

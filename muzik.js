@@ -144,19 +144,14 @@
   });
 
   /* ---------- tiket ---------- */
-  const behind = [document.querySelector('.sky'), document.querySelector('main')].filter(Boolean);
+  const behind = [document.querySelector('main')].filter(Boolean);
 
-  // Buka kali pertama: mula dari atas (cuaca).
-  // Refresh: lepas tekan tiket, terus ke awal Bilik Gelap dan mula semula di situ.
+  // Lepas tekan tiket, sentiasa mula dari atas: notis penjaga muzium dulu.
+  // (Dulu bila refresh dia lompat terus ke Bilik Gelap. Dah buang.)
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const navEntry = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-  const isReload = navEntry ? navEntry.type === 'reload'
-    : !!(performance.navigation && performance.navigation.type === 1);
 
   function goToStart() {
-    const room = isReload && document.getElementById('bilik-gelap');
-    if (room) room.scrollIntoView({ block: 'start' });
-    else window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
 
   function enter() {
